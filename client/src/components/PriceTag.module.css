@@ -1,0 +1,4 @@
+.price { color: var(--red); font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+.md { font-size: 18px; }
+.lg { font-size: 26px; }
+.old { color: var(--muted); font-size: 12px; font-weight: 400; }

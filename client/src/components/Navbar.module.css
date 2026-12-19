@@ -1,0 +1,30 @@
+.header { background: #fff; border-bottom: 1px solid var(--border); }
+.bar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+.logo { width: 140px; height: auto; }
+.nav { display: flex; gap: 28px; font-size: 13px; }
+.active { color: var(--red); font-weight: 600; }
+.cta { background: var(--red); color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+.burger { display: none; background: none; border: 0; font-size: 24px; line-height: 1; cursor: pointer; padding: 8px; }
+
+@media (max-width: 760px) {
+  .burger { display: block; order: 3; }
+  .cta { order: 2; margin-left: auto; }
+  .nav {
+    display: none;
+    position: absolute;
+    top: 64px; left: 0; right: 0;
+    z-index: 10;
+    flex-direction: column;
+    gap: 0;
+    padding: 4px 24px 12px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav.open { display: flex; }
+  .nav a { padding: 14px 0; font-size: 15px; border-bottom: 1px solid var(--border); }
+}
+
+@media (max-width: 560px) {
+  .logo { width: 100px; }
+  .cta { padding: 8px 12px; }
+}

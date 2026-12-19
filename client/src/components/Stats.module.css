@@ -1,0 +1,8 @@
+.stats { background: var(--red); color: #fff; padding: 28px 0; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center; }
+.grid strong { font-size: clamp(24px, 4vw, 32px); }
+.grid p { font-size: 12px; }
+
+@media (max-width: 560px) {
+  .grid { grid-template-columns: repeat(2, 1fr); gap: 20px 12px; }
+}

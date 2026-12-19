@@ -1,71 +1,137 @@
-import { PrismaClient, Fuel, Transmission } from '@prisma/client';
+import { PrismaClient, Fuel, Transmission, BodyType, Drivetrain, VehicleStatus } from '@prisma/client';
 import { faker } from '@faker-js/faker';
 
 const prisma = new PrismaClient();
 
-const CATALOG: Record<string, string[]> = {
-  Toyota: ['Corolla', 'Hilux', 'RAV4', 'Yaris'],
-  Honda: ['Civic', 'CR-V', 'Fit'],
-  Nissan: ['Sentra', 'Frontier', 'Kicks'],
-  Hyundai: ['Elantra', 'Tucson', 'Accent'],
-  Kia: ['Picanto', 'Sportage', 'Rio'],
-  Ford: ['Ranger', 'Escape', 'Fiesta'],
+const CATALOG: Record<string, { model: string; bodyType: BodyType }[]> = {
+  Toyota: [
+    { model: 'Corolla', bodyType: 'SEDAN' },
+    { model: 'Hilux', bodyType: 'PICKUP' },
+    { model: 'RAV4', bodyType: 'SUV' },
+    { model: 'Yaris', bodyType: 'HATCHBACK' },
+  ],
+  Honda: [
+    { model: 'Civic', bodyType: 'SEDAN' },
+    { model: 'CR-V', bodyType: 'SUV' },
+    { model: 'Fit', bodyType: 'HATCHBACK' },
+  ],
+  Nissan: [
+    { model: 'Sentra', bodyType: 'SEDAN' },
+    { model: 'Frontier', bodyType: 'PICKUP' },
+    { model: 'Kicks', bodyType: 'SUV' },
+  ],
+  Hyundai: [
+    { model: 'Elantra', bodyType: 'SEDAN' },
+    { model: 'Tucson', bodyType: 'SUV' },
+    { model: 'Accent', bodyType: 'SEDAN' },
+  ],
+  Kia: [
+    { model: 'Picanto', bodyType: 'HATCHBACK' },
+    { model: 'Sportage', bodyType: 'SUV' },
+    { model: 'Rio', bodyType: 'SEDAN' },
+  ],
+  Ford: [
+    { model: 'Ranger', bodyType: 'PICKUP' },
+    { model: 'Escape', bodyType: 'SUV' },
+    { model: 'Fiesta', bodyType: 'HATCHBACK' },
+  ],
 };
 
-const EXTRAS = [
-  'Aros de lujo',
+const EXTRA_NAMES = [
+  'Aire acondicionado',
+  'Cámara de retroceso',
+  'Bluetooth',
+  'Sensores de parqueo',
   'Asientos de cuero',
   'Techo solar',
-  'Cámara de reversa',
   'Pantalla táctil',
-  'Sensores de parqueo',
+  'Control de crucero',
 ];
 
-async function main() {
-  // Limpia vehículos para poder correr el seed varias veces
-  // (las imágenes se borran en cascada)
-  await prisma.vehicle.deleteMany();
+const now = new Date();
+const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
 
-  // upsert: crea si no existe, no duplica si ya existe
-  for (const name of EXTRAS) {
-    await prisma.extra.upsert({
-      where: { name },
-      update: {},
-      create: { name },
-    });
+async function main() {
+  // Limpieza (los usuarios no se tocan)
+  await prisma.vehicleImage.deleteMany();
+  await prisma.vehicle.deleteMany();
+  await prisma.extra.deleteMany();
+  await prisma.brand.deleteMany();
+
+  // Extras
+  await prisma.extra.createMany({ data: EXTRA_NAMES.map((name) => ({ name })) });
+  const extras = await prisma.extra.findMany();
+
+  // Marcas
+  const brandIds: Record<string, number> = {};
+  for (const name of Object.keys(CATALOG)) {
+    const brand = await prisma.brand.create({ data: { name } });
+    brandIds[name] = brand.id;
   }
 
+  // Vehículos
   let counter = 0;
 
   for (const [brandName, models] of Object.entries(CATALOG)) {
-    const brand = await prisma.brand.upsert({
-      where: { name: brandName },
-      update: {},
-      create: { name: brandName },
-    });
-
-    for (const model of models) {
+    for (const { model, bodyType } of models) {
       counter++;
+
+      const year = faker.number.int({ min: 2012, max: 2024 });
+      const price = Math.round(faker.number.int({ min: 6000, max: 45000 }) / 100) * 100;
+      const age = now.getFullYear() - year + 1;
+      const mileage = Math.round((age * faker.number.int({ min: 8000, max: 18000 })) / 100) * 100;
+      const plate =`${faker.string.alpha({ length: 3, casing: 'upper' })}${String(counter).padStart(3, '0')}`;
+
+      const transmission: Transmission = faker.helpers.weightedArrayElement([
+        { weight: 7, value: Transmission.AUTOMATIC },
+        { weight: 3, value: Transmission.MANUAL },
+      ]);
+
+      const fuel: Fuel =
+        bodyType === 'PICKUP'
+          ? faker.helpers.arrayElement([Fuel.DIESEL, Fuel.GASOLINE])
+          : faker.helpers.weightedArrayElement([
+              { weight: 8, value: Fuel.GASOLINE },
+              { weight: 1, value: Fuel.HYBRID },
+              { weight: 1, value: Fuel.ELECTRIC },
+            ]);
+
+      const drivetrain: Drivetrain =
+        bodyType === 'PICKUP' || bodyType === 'SUV'
+          ? faker.helpers.arrayElement([Drivetrain.FOUR_BY_TWO, Drivetrain.FOUR_BY_FOUR])
+          : Drivetrain.FOUR_BY_TWO;
+
+      // Casi todos disponibles; algunos vendidos o reservados para probar el filtro por estado
+      const status: VehicleStatus =
+        counter % 11 === 0 ? 'SOLD' : counter % 13 === 0 ? 'RESERVED' : 'AVAILABLE';
+
+      // 1 de cada 4 con oferta vigente hasta fin de mes
+      const onOffer = counter % 4 === 0;
 
       await prisma.vehicle.create({
         data: {
-          plate: `SEED${String(counter).padStart(3, '0')}`,
+          plate,
+          brandId: brandIds[brandName],
           model,
-          year: faker.number.int({ min: 2012, max: 2025 }),
-          price: faker.number.int({ min: 6000, max: 45000 }),
-          mileage: faker.number.int({ min: 0, max: 180000 }),
-          transmission: faker.helpers.arrayElement(Object.values(Transmission)),
-          fuel: faker.helpers.arrayElement(Object.values(Fuel)),
-          description: faker.lorem.sentence(),
-          brandId: brand.id,
+          year,
+          price,
+          mileage,
+          transmission,
+          fuel,
+          bodyType,
+          drivetrain,
+          status,
+          description: `${brandName} ${model} ${year} en excelentes condiciones, con revisión mecánica completa e historial verificado.`,
+          offerPrice: onOffer ? Math.round(price * 0.9) : null,
+          offerEndsAt: onOffer ? endOfMonth : null,
           extras: {
             connect: faker.helpers
-              .arrayElements(EXTRAS, { min: 2, max: 3 })
-              .map((name) => ({ name })),
+              .arrayElements(extras, { min: 2, max: 5 })
+              .map((e) => ({ id: e.id })),
           },
           images: {
-            create: [0, 1, 2].map((position) => ({
-              url: `https://picsum.photos/seed/${brandName}-${model}-${position}/800/600`,
+            create: Array.from({ length: faker.number.int({ min: 3, max: 5 }) }, (_, position) => ({
+              url: `https://picsum.photos/seed/${plate}-${position}/800/600`,
               position,
             })),
           },
@@ -74,7 +140,7 @@ async function main() {
     }
   }
 
-  console.log(`Seed listo: ${counter} vehículos`);
+  console.log(`Seed listo: ${counter} vehículos, ${extras.length} extras, ${Object.keys(CATALOG).length} marcas.`);
 }
 
 main()

@@ -13,7 +13,7 @@ CREATE TYPE "VehicleStatus" AS ENUM ('AVAILABLE', 'RESERVED', 'SOLD');
 -- CreateTable
 CREATE TABLE "User" (
     "id" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
+    "email" TEXT NOT NULL,
     "passwordHash" TEXT NOT NULL,
     "role" "Role" NOT NULL DEFAULT 'EDITOR',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -27,6 +27,14 @@ CREATE TABLE "Brand" (
     "name" TEXT NOT NULL,
 
     CONSTRAINT "Brand_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Extra" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+
+    CONSTRAINT "Extra_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -49,14 +57,6 @@ CREATE TABLE "Vehicle" (
 );
 
 -- CreateTable
-CREATE TABLE "Extra" (
-    "id" SERIAL NOT NULL,
-    "name" TEXT NOT NULL,
-
-    CONSTRAINT "Extra_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "VehicleImage" (
     "id" TEXT NOT NULL,
     "url" TEXT NOT NULL,
@@ -75,10 +75,13 @@ CREATE TABLE "_ExtraToVehicle" (
 );
 
 -- CreateIndex
-CREATE UNIQUE INDEX "User_name_key" ON "User"("name");
+CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Brand_name_key" ON "Brand"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Extra_name_key" ON "Extra"("name");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Vehicle_plate_key" ON "Vehicle"("plate");
@@ -91,9 +94,6 @@ CREATE INDEX "Vehicle_price_idx" ON "Vehicle"("price");
 
 -- CreateIndex
 CREATE INDEX "Vehicle_year_idx" ON "Vehicle"("year");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Extra_name_key" ON "Extra"("name");
 
 -- CreateIndex
 CREATE INDEX "VehicleImage_vehicleId_idx" ON "VehicleImage"("vehicleId");

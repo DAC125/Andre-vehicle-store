@@ -1,0 +1,17 @@
+.panel { background: var(--gray-bg); padding: 16px; border-radius: 8px; align-self: start; }
+.toggle { display: none; width: 100%; min-height: 44px; background: #fff; border: 1px solid var(--ink); border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.title { font-size: 14px; text-align: center; margin-bottom: 12px; }
+.group { background: #fff; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 10px; }
+.group summary { padding: 10px; font-size: 13px; cursor: pointer; }
+.options { max-height: 180px; overflow: auto; padding: 4px 10px 10px; display: grid; gap: 8px; font-size: 14px; }
+.primary, .secondary { display: block; width: 100%; min-height: 44px; border-radius: 6px; font-size: 13px; cursor: pointer; margin-top: 8px; }
+.primary { background: var(--red); color: #fff; border: 1px solid var(--red); }
+.secondary { background: #fff; border: 1px solid var(--ink); }
+
+@media (max-width: 900px) {
+  .panel { padding: 12px; }
+  .toggle { display: block; }
+  .body { display: none; margin-top: 12px; }
+  .body.open { display: block; }
+  .title { display: none; }
+}

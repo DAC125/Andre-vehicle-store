@@ -17,6 +17,10 @@ export async function getOne(req: Request, res: Response) {
   res.json(await service.getVehicle(id));
 }
 
+export async function filters(_req: Request, res: Response) {
+  res.json(await service.getFilterOptions());
+}
+
 export async function create(req: Request, res: Response) {
   const input = createVehicleSchema.parse(req.body);
   res.status(201).json(await service.createVehicle(input));
@@ -33,3 +37,4 @@ export async function remove(req: Request, res: Response) {
   await service.deleteVehicle(id);
   res.status(204).send();
 }
+

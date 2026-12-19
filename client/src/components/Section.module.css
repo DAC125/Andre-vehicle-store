@@ -1,0 +1,9 @@
+.gray { background: var(--gray-bg); }
+.inner { padding-top: 40px; padding-bottom: 40px; }
+.head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.eyebrow { color: var(--red); font-size: 12px; }
+.head h2 { font-size: clamp(20px, 3vw, 24px); }
+
+@media (max-width: 560px) {
+  .inner { padding-top: 28px; padding-bottom: 28px; }
+}

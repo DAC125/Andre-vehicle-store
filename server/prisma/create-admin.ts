@@ -1,30 +1,29 @@
-import 'dotenv/config';
-import * as argon2 from 'argon2';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, type Role } from '@prisma/client';
+import { hashPassword } from '../src/lib/auth.js';
 
-const prisma = new PrismaClient();
+// Uso: npm run create-admin -- correo@ejemplo.com ClaveSegura123 ADMIN
+// Si el correo ya existe, le cambia la contraseña y el rol (sirve para recuperar acceso)
+const [email, password, roleArg = 'EDITOR'] = process.argv.slice(2);
 
-async function main() {
-  const email = process.env.ADMIN_EMAIL?.toLowerCase();
-  const password = process.env.ADMIN_PASSWORD;
-  if (!email || !password) {
-    throw new Error('Define ADMIN_EMAIL y ADMIN_PASSWORD en .env');
-  }
-
-  const passwordHash = await argon2.hash(password);
-
-  await prisma.user.upsert({
-    where: { email },
-    update: { passwordHash, role: 'ADMIN' },
-    create: { email, passwordHash, role: 'ADMIN' },
-  });
-
-  console.log(`Admin listo: ${email}`);
+if (!email || !password || !['ADMIN', 'EDITOR'].includes(roleArg)) {
+  console.error('Uso: npm run create-admin -- <correo> <contraseña> [ADMIN|EDITOR]');
+  process.exit(1);
+}
+if (password.length < 8) {
+  console.error('La contraseña debe tener al menos 8 caracteres');
+  process.exit(1);
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(() => prisma.$disconnect());
+const prisma = new PrismaClient();
+const role = roleArg as Role;
+const normalized = email.trim().toLowerCase();
+const passwordHash = await hashPassword(password);
+
+const user = await prisma.user.upsert({
+  where: { email: normalized },
+  update: { passwordHash, role },
+  create: { email: normalized, passwordHash, role },
+});
+
+console.log(`Usuario listo: ${user.email} (${user.role})`);
+await prisma.$disconnect();

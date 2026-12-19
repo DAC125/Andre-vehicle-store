@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from 'express';
 import { ZodError } from 'zod';
 import { Prisma } from '@prisma/client';
-
+ 
 export class HttpError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -9,7 +9,7 @@ export class HttpError extends Error {
     this.status = status;
   }
 }
-
+ 
 export function errorHandler(
   err: unknown,
   _req: Request,
@@ -18,6 +18,9 @@ export function errorHandler(
 ) {
   if (err instanceof ZodError) {
     return res.status(400).json({ error: 'Datos inválidos', details: err.issues });
+  }
+  if (err instanceof SyntaxError && 'body' in err) {
+    return res.status(400).json({ error: 'El cuerpo de la petición no es JSON válido' });
   }
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: err.message });

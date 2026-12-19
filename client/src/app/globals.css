@@ -1,0 +1,21 @@
+:root {
+  --red: #d32f2f;
+  --black: #000;
+  --ink: #111827;
+  --gray-bg: #f3f4f6;
+  --placeholder: #e8ebf0;
+  --border: #e5e7eb;
+  --muted: #6b7280;
+  --container: 1100px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, sans-serif; color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+button, select { font: inherit; }
+.container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+img { max-width: 100%; height: auto; }
+
+@media (max-width: 560px) {
+  .container { padding: 0 16px; }
+}

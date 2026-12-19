@@ -1,0 +1,24 @@
+.top { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; padding-top: 32px; padding-bottom: 32px; }
+.card { border: 1px solid var(--border); border-radius: 8px; padding: 20px; align-self: start; }
+.card h2 { font-size: 22px; margin-bottom: 4px; }
+.specs { margin-top: 12px; }
+.specs div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.specs dt { color: var(--muted); }
+.whatsapp, .call { display: block; text-align: center; padding: 10px; border-radius: 6px; font-size: 13px; font-weight: 600; color: #fff; margin-top: 12px; }
+.whatsapp { background: var(--red); }
+.call { background: var(--ink); margin-top: 8px; }
+.notice { background: var(--gray-bg); border-radius: 6px; padding: 10px; font-size: 13px; margin-top: 16px; }
+.block { padding-bottom: 32px; }
+.block h2 { font-size: 20px; margin-bottom: 10px; }
+.block > p { color: var(--muted); max-width: 700px; line-height: 1.5; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.chips li { background: var(--gray-bg); border-radius: 999px; padding: 4px 12px; font-size: 12px; }
+@media (max-width: 900px) {
+  .top { grid-template-columns: 1fr; gap: 16px; padding-top: 20px; }
+}
+
+@media (max-width: 560px) {
+  .card { padding: 16px; }
+  .card h2 { font-size: 20px; }
+  .whatsapp, .call { padding: 14px; font-size: 14px; }
+}
